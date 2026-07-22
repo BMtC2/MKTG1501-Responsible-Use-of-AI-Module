@@ -1,0 +1,1460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Responsible AI · MKTG1501 · UQBS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+:root{
+--navy:#51247A;--navy-mid:#3B1A5A;--navy-muted:#554969;--navy-light:#F3EFF8;--navy-border:#D9CBEA;
+--ice:#6B3FA0;--ice-dark:#51247A;--ice-light:#F3EFF8;--ice-border:#D9CBEA;
+--elec:#00b4ce;--elec-dark:#006478;--elec-light:#dff6fa;--elec-border:#8ecfdc;
+--surface:#F7F5FA;--surface-mid:#EFEAF6;
+--text-head:#2B1B3D;--text-body:#52465F;--text-muted:#7A6F8A;--text-faint:#A99FB8;
+--border:#D9D3E2;--border-light:#E9E4F1;
+--ok:#1a5c36;--ok-bg:#e8f4ee;--ok-bdr:#a8d4b8;
+--err:#7a2828;--err-bg:#f6eeee;--err-bdr:#dca8a8;
+--warn:#7a4f1a;--warn-bg:#fdf3e3;--warn-bdr:#e8c98a;
+--fn-sans:"Figtree",system-ui,sans-serif;--fn-display:"Montserrat",sans-serif;
+}
+body{background:var(--surface);color:var(--text-body);font-family:var(--fn-sans);-webkit-font-smoothing:antialiased;min-height:100vh;font-size:15px;line-height:1.65}
+#pb{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--ice-dark),var(--elec));transition:width .55s cubic-bezier(.4,0,.2,1);z-index:999}
+@keyframes hin{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes hin2{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}
+@keyframes vp{0%,100%{opacity:.06}50%{opacity:.14}}
+@keyframes slideInRight{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideInLeft{from{opacity:0;transform:translateX(-48px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideOutRight{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(48px)}}
+@keyframes slideOutLeft{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-48px)}}
+.slide-in-fwd{animation:slideInRight .28s cubic-bezier(.25,.46,.45,.94) both}
+.slide-in-back{animation:slideInLeft .28s cubic-bezier(.25,.46,.45,.94) both}
+.slide-out-fwd{animation:slideOutLeft .18s cubic-bezier(.55,0,1,.45) both}
+.slide-out-back{animation:slideOutRight .18s cubic-bezier(.55,0,1,.45) both}
+.ha{animation:hin .72s cubic-bezier(.16,1,.3,1) both}
+.ha2{animation:hin2 .72s .14s cubic-bezier(.16,1,.3,1) both}
+.ha3{animation:hin2 .72s .26s cubic-bezier(.16,1,.3,1) both}
+.fup{opacity:0;transform:translateY(14px);transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .6s cubic-bezier(.16,1,.3,1)}
+.fup.vis{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+.ha,.ha2,.ha3,.slide-in-fwd,.slide-in-back{animation:none;opacity:1;transform:none}
+.fup{opacity:1;transform:none;transition:none}
+}
+.hud{position:sticky;top:0;left:0;right:0;z-index:50;height:48px;background:rgba(81,36,122,.97);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}
+@media (max-width:767px){.hud{height:44px}}
+.hud-inner{display:flex;align-items:center;justify-content:space-between;height:100%;padding:0 1.5rem;max-width:72rem;margin:0 auto}
+.hud-label{font-size:9.5px;font-weight:600;font-family:var(--fn-sans);letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62%}
+.hud-score-wrap{display:flex;align-items:center;gap:.5rem;flex-shrink:0}
+.hud-score-label{font-size:9px;font-weight:600;font-family:var(--fn-sans);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.45)}
+.hud-score-val{font-size:1.075rem;font-weight:700;font-family:var(--fn-display);color:#fff;min-width:2rem;text-align:right;font-variant-numeric:tabular-nums}
+.hud-score-val.bump{animation:bump .38s ease both}
+.eyebrow{font-size:9.5px;font-weight:600;font-family:var(--fn-sans);letter-spacing:.15em;text-transform:uppercase;color:var(--elec)}
+.eyebrow--muted{color:var(--text-muted)}
+.eyebrow--on-dark{color:var(--ice-dark)}
+.strip{font-size:9.5px;font-weight:600;font-family:var(--fn-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ice-dark);background:var(--ice-light);border:1px solid var(--ice-border);padding:.45rem 1rem;margin-bottom:1.5rem;display:inline-block}
+.d2{font-family:var(--fn-display);font-size:1.3rem;font-weight:700;color:var(--text-head);letter-spacing:-.02em;line-height:1.25;margin-bottom:.75rem}
+@media (max-width:767px){.d2{font-size:1.175rem}}
+.body-lg{font-size:.9375rem;font-weight:400;color:var(--text-body);line-height:1.65}
+.body-sm{font-size:.8125rem;font-weight:500;color:var(--text-muted);line-height:1.65}
+.nav-btns{display:flex;gap:0;margin-top:1.5rem;border:1px solid var(--border)}
+.btn-back-sq{display:flex;align-items:center;justify-content:center;width:56px;height:56px;flex-shrink:0;background:#fff;border:none;border-right:1px solid var(--border);cursor:pointer;transition:background .15s ease}
+.btn-back-sq:hover{background:var(--surface)}
+.btn-back-sq:active{background:var(--surface-mid)}
+.btn-back-sq:focus-visible{outline:2px solid var(--elec);outline-offset:-2px;z-index:1}
+.btn-fwd{display:flex;align-items:center;flex:1;height:56px;background:var(--navy);border:none;cursor:pointer;transition:background .18s ease;overflow:hidden}
+.btn-fwd:hover:not(:disabled){background:var(--navy-mid)}
+.btn-fwd:active:not(:disabled){background:var(--navy)}
+.btn-fwd:disabled{opacity:.28;cursor:not-allowed}
+.btn-fwd:focus-visible{outline:2px solid var(--elec);outline-offset:-2px}
+.btn-fwd__label{flex:1;padding:0 1.375rem;font-family:var(--fn-sans);font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#fff;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn-fwd__arrow{width:56px;height:56px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.07);border-left:1px solid rgba(255,255,255,.1);transition:background .15s ease}
+.btn-fwd:hover:not(:disabled) .btn-fwd__arrow{background:rgba(255,255,255,.12)}
+.btn-fwd--accent{background:var(--ice-dark)}
+.btn-fwd--accent:hover:not(:disabled){background:var(--ice)}
+.btn-fwd--ghost{background:#fff;border:1px solid var(--border)}
+.btn-fwd--ghost .btn-fwd__label{color:var(--text-muted)}
+.btn-fwd--ghost .btn-fwd__arrow{background:transparent;border-left:1px solid var(--border)}
+.btn-fwd--ghost:hover:not(:disabled){background:var(--surface)}
+.nav-btns--solo{border:1px solid var(--navy)}
+.nav-btns--solo .btn-fwd{width:100%}
+.seg-track{display:flex;gap:3px;align-items:center;margin-bottom:1.75rem}
+.seg-node{height:3px;flex:1;cursor:pointer;transition:background .22s ease,transform .15s ease;position:relative}
+.seg-node::before{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-8px}
+.seg-node:hover{transform:scaleY(2.5);transform-origin:center}
+.q-slide{will-change:transform,opacity}
+.opt-btn{display:flex;align-items:flex-start;gap:.875rem;width:100%;padding:.9rem 1.125rem;text-align:left;background:#fff;border:1px solid var(--border-light);font-family:var(--fn-sans);font-size:.9rem;color:var(--text-body);cursor:pointer;transition:border-color .12s ease,background .12s ease,transform .1s ease;line-height:1.65}
+.opt-btn:hover:not(:disabled){border-color:var(--ice-border);background:var(--ice-light);transform:translateX(2px)}
+.opt-btn:disabled{cursor:default}
+.opt-btn:focus-visible{outline:2px solid var(--elec);outline-offset:2px}
+.opt-btn.state-s{border-color:var(--ice);background:var(--ice-light)}
+.opt-btn.state-c{border-color:var(--ok-bdr);background:var(--ok-bg)}
+.opt-btn.state-w{border-color:var(--err-bdr);background:var(--err-bg)}
+.opt-btn.state-d{border-color:var(--border-light);background:var(--surface);opacity:.3}
+.lbadge{width:24px;height:24px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--fn-sans);font-size:10.5px;font-weight:700;border:1px solid var(--border);color:var(--text-muted);transition:background .12s ease,color .12s ease,border-color .12s ease;margin-top:1px}
+.lbadge.s{background:var(--ice-dark);color:#fff;border-color:var(--ice-dark)}
+.lbadge.c{background:var(--ok);color:#fff;border-color:var(--ok)}
+.lbadge.w{background:var(--err);color:#fff;border-color:var(--err)}
+.lbadge.d{border-color:var(--border-light);color:var(--text-faint)}
+.fb-ok{background:var(--ok-bg);border:1px solid var(--ok-bdr);padding:1.125rem 1.25rem}
+.fb-err{background:var(--err-bg);border:1px solid var(--err-bdr);padding:1.125rem 1.25rem}
+.fb-title{font-size:.9375rem;font-weight:700;margin-bottom:.5rem;font-family:var(--fn-display);letter-spacing:-.01em}
+.sc-row{display:flex;gap:.5rem;margin-bottom:1rem}
+@media (min-width:600px){.sc-row{gap:.75rem}}
+.sc-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem;padding:1rem .5rem;border:1px solid var(--border-light);background:#fff;font-family:var(--fn-sans);cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease,opacity .15s ease;min-height:80px;position:relative}
+.sc-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 4px 16px rgba(11,29,53,.08)}
+.sc-btn:disabled{cursor:default}
+.sc-btn:focus-visible{outline:2px solid var(--elec);outline-offset:2px}
+.sc-result-panel{border:1px solid var(--border-light);overflow:hidden;animation:hin2 .3s ease both;margin-bottom:.875rem;background:#fff}
+.sc-result-answer-bar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;padding:.75rem 1.25rem}
+.sc-verdict-strip{display:flex;align-items:center;gap:.75rem;padding:.625rem 1.25rem;border-top:1px solid rgba(0,0,0,.06);border-bottom:1px solid rgba(0,0,0,.06)}
+.sc-reasons{padding:1.125rem 1.25rem;display:flex;flex-direction:column;gap:.625rem}
+.ai-insight{background:var(--ice-light);border:1px solid var(--ice-border);padding:1.25rem 1.375rem;margin-top:.875rem;animation:hin2 .3s ease both}
+.ai-insight-label{font-size:9px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ice-dark);margin-bottom:.625rem;display:flex;align-items:center;gap:.5rem;font-family:var(--fn-sans)}
+.ai-insight-q{font-size:.9375rem;font-weight:700;font-family:var(--fn-display);color:var(--text-head);margin-bottom:.75rem;line-height:1.4;letter-spacing:-.01em}
+.ai-insight-body{font-size:.875rem;font-weight:400;color:var(--navy-muted);line-height:1.65}
+.ai-insight-body strong{color:var(--text-head);font-weight:700}
+.poll-callout{background:var(--ice-light);border:1px solid var(--ice-border);padding:1rem 1.25rem;animation:hin2 .4s ease both}
+.poll-callout-label{font-size:9px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ice-dark);margin-bottom:.5rem;display:block;font-family:var(--fn-sans)}
+.poll-callout-text{font-size:.875rem;font-weight:400;color:var(--text-body);line-height:1.65}
+.takeaway-item{display:flex;gap:1.25rem;padding:1.25rem 0;border-bottom:1px solid var(--border-light)}
+.takeaway-item:last-child{border-bottom:none}
+.rec-item{display:flex;gap:.75rem;padding:.875rem 0;border-bottom:1px solid var(--border-light)}
+.rec-item:last-child{border-bottom:none}
+.rec-dot{width:8px;height:8px;flex-shrink:0;margin-top:5px}
+.rec-label{font-size:.875rem;font-weight:700;color:var(--text-head);margin-bottom:.2rem;font-family:var(--fn-display);letter-spacing:-.01em}
+.rec-body{font-size:.8125rem;font-weight:400;color:var(--text-body);line-height:1.65}
+.agrid{display:grid;grid-template-columns:1fr;gap:.5rem}
+@media (min-width:560px){.agrid{grid-template-columns:1fr 1fr}}
+.section-deep{position:relative;overflow:hidden;background:#F3EFF8}
+.section-deep::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at 1px 1px,rgba(81,36,122,.05) 1px,transparent 0);background-size:24px 24px;pointer-events:none}
+.section-deep::after{content:"";position:absolute;top:-120px;right:-80px;width:480px;height:480px;background:radial-gradient(circle,rgba(107,63,160,.09) 0%,transparent 60%);pointer-events:none}
+/* ═══ BENTO ═══ */
+.wrap{max-width:72rem;margin:0 auto;padding:1.25rem 1.25rem 3.5rem}
+@media (min-width:768px){.wrap{padding:1.5rem 1.5rem 4rem}}
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+.tile{background:#fff;border:1px solid var(--border-light);padding:1.5rem;min-width:0;position:relative}
+@media (max-width:767px){.tile{padding:1.25rem}}
+.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s12{grid-column:span 12}
+@media (max-width:1019px){
+.s4{grid-column:span 6}.s5,.s7{grid-column:span 12}.s6{grid-column:span 12}
+}
+@media (max-width:679px){
+.s4,.s5,.s6,.s7,.s12{grid-column:span 12}
+}
+.row-label{grid-column:1/-1;padding:1.5rem .125rem .25rem;display:flex;align-items:baseline;gap:.75rem;flex-wrap:wrap}
+.row-label .rl-title{font-family:var(--fn-display);font-size:1.05rem;font-weight:700;color:var(--text-head);letter-spacing:-.02em}
+.row-label .rl-sub{font-size:.75rem;font-weight:500;color:var(--text-muted)}
+.tile--dark{background:transparent;border:none;padding:0}
+.tile--hero-inner{padding:2.5rem 2rem;position:relative;z-index:1}
+@media (max-width:767px){.tile--hero-inner{padding:1.75rem 1.375rem}}
+.tile--interact{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.tile--interact:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(11,29,53,.07);border-color:var(--border)}
+.tile--locked{opacity:.55}
+.tile--locked:hover{transform:none;box-shadow:none;border-color:var(--border-light)}
+.tile-kicker{font-size:9px;font-weight:600;font-family:var(--fn-sans);letter-spacing:.16em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.875rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.round-no{font-family:var(--fn-display);font-size:11px;font-weight:700;color:#fff;background:var(--navy);width:30px;height:30px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.status-chip{font-size:9px;font-weight:700;font-family:var(--fn-sans);letter-spacing:.1em;text-transform:uppercase;padding:.22rem .6rem;border:1px solid var(--border);color:var(--text-muted);background:var(--surface)}
+.status-chip.done{background:var(--ok-bg);border-color:var(--ok-bdr);color:var(--ok)}
+.status-chip.pending{background:var(--warn-bg);border-color:var(--warn-bdr);color:var(--warn)}
+.meter{margin-bottom:.875rem}
+.meter:last-child{margin-bottom:0}
+.meter-top{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.375rem}
+.meter-label{font-size:.75rem;font-weight:600;color:var(--text-body);font-family:var(--fn-sans)}
+.meter-val{font-size:.75rem;font-weight:600;color:var(--text-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.meter-track{height:6px;background:var(--surface-mid);position:relative;overflow:hidden}
+.meter-fill{height:100%;background:var(--ice-dark);transition:width .9s cubic-bezier(.25,.46,.45,.94)}
+.poll-mini{display:flex;align-items:center;gap:.75rem;width:100%;padding:.6rem .875rem;background:#fff;border:1px solid var(--border-light);font-family:var(--fn-sans);font-size:.8125rem;color:var(--text-body);cursor:pointer;text-align:left;transition:border-color .12s ease,background .12s ease;line-height:1.5}
+.poll-mini:hover{border-color:var(--border);background:var(--surface)}
+.poll-mini:focus-visible{outline:2px solid var(--elec);outline-offset:2px}
+.poll-mini.active{border-color:var(--ice);background:var(--ice-light)}
+.poll-badge{width:20px;height:20px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);font-size:9px;font-weight:700;color:var(--text-faint);font-family:var(--fn-sans)}
+.poll-mini.active .poll-badge{background:var(--ice-dark);border-color:var(--ice-dark);color:#fff}
+.acc-head{display:flex;align-items:center;gap:.875rem;width:100%;padding:.875rem 0;background:none;border:none;border-top:1px solid var(--border-light);cursor:pointer;text-align:left;font-family:var(--fn-sans)}
+.acc-head:focus-visible{outline:2px solid var(--elec);outline-offset:2px}
+.acc-num{font-family:var(--fn-display);font-size:10px;font-weight:700;color:var(--ice-dark);background:var(--ice-light);border:1px solid var(--ice-border);padding:.2rem .5rem;letter-spacing:.08em;flex-shrink:0}
+.acc-title{flex:1;font-size:.875rem;font-weight:700;color:var(--text-head);font-family:var(--fn-display);letter-spacing:-.01em}
+.acc-weeks{font-size:.7rem;font-weight:600;color:var(--text-faint);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.acc-toggle{width:20px;height:20px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:14px;font-weight:600;flex-shrink:0}
+.wk-row{display:flex;gap:.875rem;padding:.625rem 0 .625rem .25rem;border-top:1px dashed var(--border-light)}
+.wk-num{font-family:var(--fn-display);font-size:10px;font-weight:700;color:var(--text-muted);width:30px;flex-shrink:0;padding-top:.15rem;letter-spacing:.02em}
+.wk-body{flex:1;min-width:0}
+.wk-line{font-size:.8125rem;color:var(--text-body);line-height:1.55;margin-bottom:.3rem}
+.wk-chips{display:flex;gap:.3rem;flex-wrap:wrap}
+.chip{font-size:9px;font-weight:600;font-family:var(--fn-sans);letter-spacing:.05em;color:var(--text-muted);background:var(--surface);border:1px solid var(--border-light);padding:.14rem .45rem;white-space:nowrap}
+.wk-row.ai-week{background:var(--elec-light);border-top:1px solid var(--elec-border);border-bottom:1px solid var(--elec-border);padding-left:.625rem;margin:0 -.375rem}
+.wk-row.ai-week .wk-num{color:var(--elec-dark)}
+.ai-week-badge{display:inline-block;white-space:nowrap;font-size:8.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--elec-dark);background:#fff;border:1px solid var(--elec-border);padding:.14rem .45rem;margin-left:.4rem}
+.assess-card{border:1px solid var(--border-light);padding:1rem 1.125rem;margin-bottom:.625rem;background:#fff}
+.assess-card:last-child{margin-bottom:0}
+.assess-top{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.15rem}
+.assess-name{font-size:.875rem;font-weight:700;color:var(--text-head);font-family:var(--fn-display);letter-spacing:-.01em}
+.assess-weight{font-family:var(--fn-display);font-size:.9375rem;font-weight:800;color:var(--ice-dark);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.assess-meta{font-size:.7rem;font-weight:500;color:var(--text-muted);margin-bottom:.55rem}
+.stance{display:inline-block;font-size:8.5px;font-weight:700;font-family:var(--fn-sans);letter-spacing:.12em;text-transform:uppercase;padding:.2rem .55rem;margin-bottom:.55rem}
+.assess-ai{font-size:.8125rem;color:var(--text-body);line-height:1.6}
+.habit{display:flex;gap:.875rem;padding:.875rem 0;border-top:1px solid var(--border-light)}
+.habit-num{font-family:var(--fn-display);font-size:11px;font-weight:700;color:var(--ice);border:1px solid var(--ice-border);background:#fff;width:28px;height:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.cac-step{border:1px solid var(--border-light);padding:1.125rem;background:#fff}
+.cac-grid{display:grid;grid-template-columns:1fr;gap:.5rem}
+@media (min-width:900px){.cac-grid{grid-template-columns:1fr 1fr 1fr}}
+.ovl{position:fixed;inset:0;z-index:100;background:var(--surface);overflow-y:auto;overscroll-behavior:contain}
+.ovl-head{position:sticky;top:0;z-index:5;background:#F3EFF8;border-bottom:1px solid #D9CBEA}
+@media (max-width:767px){.ovl-head{position:static}}
+.ovl-head-inner{max-width:64rem;margin:0 auto;padding:1.125rem 1.5rem;display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;position:relative;z-index:1}
+@media (max-width:767px){.ovl-head-inner{padding:1rem 1.25rem}}
+.ovl-close{display:flex;align-items:center;gap:.5rem;background:#fff;border:1px solid var(--ice-border);color:var(--ice-dark);font-family:var(--fn-sans);font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:.55rem .875rem;cursor:pointer;transition:background .15s ease;flex-shrink:0}
+.ovl-close:hover{background:var(--ice-light)}
+.ovl-close:focus-visible{outline:2px solid var(--elec);outline-offset:2px}
+.ovl-body{background:#fff;min-height:calc(100vh - 90px)}
+.retake{background:none;border:none;color:var(--text-muted);font-family:var(--fn-sans);font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;padding:.3rem 0;border-bottom:1px solid var(--border);transition:color .15s ease}
+.retake:hover{color:var(--ice-dark);border-color:var(--ice-dark)}
+.retake:focus-visible{outline:2px solid var(--elec);outline-offset:2px}
+.hero-tile{background:#fff;border:1px solid var(--border-light);padding:2rem;margin-bottom:10px}
+@media (max-width:767px){.hero-tile{padding:1.5rem 1.25rem}}
+.sec{margin-bottom:10px}
+.sec-head{display:flex;align-items:center;gap:1rem;width:100%;background:#fff;border:1px solid var(--border-light);padding:1.05rem 1.375rem;cursor:pointer;text-align:left;transition:background .18s ease,border-color .18s ease}
+.sec-head:hover{background:var(--ice-light);border-color:var(--ice-border)}
+.sec-head:focus-visible{outline:2px solid var(--elec);outline-offset:2px}
+.sec-title{font-family:var(--fn-display);font-size:1rem;font-weight:700;color:var(--text-head);letter-spacing:-.02em;white-space:nowrap}
+.sec-sub{flex:1;min-width:0;font-family:var(--fn-sans);font-size:.75rem;font-weight:500;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sec-chev{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border:1px solid var(--ice-border);background:var(--ice-light);transition:transform .4s cubic-bezier(.22,1,.36,1)}
+@media (max-width:560px){.sec-sub{display:none}}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border)}
+:focus-visible{outline:2px solid var(--elec);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="pb" style="width:0%"></div>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+/* ═══════════════ CONFIG – edit here, nothing else ═══════════════ */
+const CONFIG = {
+  courseCode: "MKTG1501",
+  courseName: "Foundations of Marketing",
+  cohort: "Semester 2 · 2026",
+  // Flip to true once the course coordinator has signed off the
+  // assessment guidance wording below. Until then a draft chip shows.
+  policyConfirmed: false,
+  showCareers: true,
+  storageKey: "mktg1501-ai-hub-v1",
+};
+
+const T = {
+  navy:"#51247A", navyMid:"#3B1A5A", navyMuted:"#554969",
+  ice:"#6B3FA0", iceDark:"#51247A", iceLight:"#F3EFF8", iceBorder:"#D9CBEA",
+  elec:"#00B4CE", elecDark:"#006478", elecLight:"#DFF6FA", elecBorder:"#8ECFDC",
+  surface:"#F7F5FA", surfaceMid:"#EFEAF6",
+  head:"#2B1B3D", body:"#52465F", muted:"#7A6F8A", faint:"#A99FB8",
+  border:"#D9D3E2", borderL:"#E9E4F1",
+  ok:"#1A5C36", okBg:"#E8F4EE", okBdr:"#A8D4B8",
+  err:"#7A2828", errBg:"#F6EEEE", errBdr:"#DCA8A8",
+  warn:"#7A4F1A", warnBg:"#FDF3E3", warnBdr:"#E8C98A",
+  sans:"'Figtree',system-ui,sans-serif", display:"'Montserrat',sans-serif",
+};
+
+/* ═══ ROUND 1 – CONCEPTUAL FOUNDATIONS ═══ */
+const TERMS = [
+  {
+    q: "Which term describes systems that improve autonomously from data – without being explicitly reprogrammed?",
+    opts: ["Artificial Intelligence","Machine Learning","Deep Learning","Generative AI"],
+    ans: 1,
+    ex: "Machine Learning is the subfield of AI where algorithms learn from data without explicit reprogramming. Deep Learning and Generative AI are nested subsets within it.",
+    aiQ: {
+      q: "A student pastes an AI-built customer segmentation into their Marketing Plan, but cannot explain how the segments were formed when the tutor asks. What has the student failed to develop?",
+      body: "They have bypassed <strong>model interpretability</strong> – the ability to explain why a model produced a given output. Marketing teams increasingly hire graduates who can interrogate AI segmentations, not merely paste them.",
+    },
+  },
+  {
+    q: "Which term describes AI that creates new text, images, or code by learning statistical patterns from training data?",
+    opts: ["Deep Learning","Large Language Models","Generative AI","Reinforcement Learning"],
+    ans: 2,
+    ex: "Generative AI creates new outputs based on patterns in training corpora. LLMs are one specialised type focused on language generation.",
+    aiQ: {
+      q: "A tutor asks students to have AI draft ad copy for a product, then critique the draft against the positioning they developed. What pedagogical principle is at work?",
+      body: "This is <strong>metacognitive scaffolding</strong> – AI output used as a thinking stimulus. The marks sit in the quality of your critique, not in the quality of the AI's copy.",
+    },
+  },
+  {
+    q: "Which term describes models trained on vast text corpora to generate human-like language responses?",
+    opts: ["Large Language Models","Neural Networks","Generative AI","NLP Systems"],
+    ans: 0,
+    ex: "LLMs predict probable next tokens based on training data. They generate statistically plausible language – they do not comprehend it.",
+    aiQ: {
+      q: "A student argues that passing the Turnitin check proves their AI-assisted report is honest. What does this reveal?",
+      body: "Similarity tools detect copied text, not freshly generated sequences. Integrity is shifting to <strong>assessment design</strong> – tasks that structurally require the judgement AI cannot supply. Passing a scan proves very little either way.",
+    },
+  },
+  {
+    q: "Which term describes systems that use layered neural architectures to find patterns in complex, unstructured data?",
+    opts: ["Machine Learning","Deep Learning","Artificial Intelligence","Bayesian Networks"],
+    ans: 1,
+    ex: "Deep Learning's multi-layered architecture enables processing of unstructured data and underlies nearly all contemporary AI breakthroughs.",
+    aiQ: {
+      q: "An ad-targeting model quietly stops showing home-loan ads to certain suburbs, and nobody can say why. Why does the 'black box' matter here?",
+      body: "Black-box models create <strong>accountability gaps</strong>. When targeting produces discriminatory reach, responsibility stays with the marketer – it cannot be delegated to a model that cannot explain itself.",
+    },
+  },
+  {
+    q: "Which term describes a step-by-step procedure or set of rules that a computer follows to solve a problem or perform a computation?",
+    opts: ["Machine Learning","Algorithm","Deep Learning","Artificial Intelligence"],
+    ans: 1,
+    ex: "An algorithm is a defined sequence of instructions. In AI, algorithms process data to identify patterns, make classifications, or generate outputs. Your social feed's ranking is one giant example.",
+    aiQ: {
+      q: "A small business finds its ads repeatedly rejected by a platform's algorithm, with no explanation and no appeal. Why is this a professional issue and not just bad luck?",
+      body: "Consequential automated decisions need <strong>transparency and a path to contest them</strong>. Marketers live inside other people's algorithms – knowing when to demand an explanation is part of the job.",
+    },
+  },
+];
+
+/* ═══ ROUND 2 – CRITICAL EVALUATION ═══ */
+const ERRORS = [
+  {
+    q: "Researching for your Marketing Plan, an AI tool cites a 2025 industry report on Gen Z snack-buying habits – title, publisher, and statistics included. The report does not exist anywhere. What type of AI error is this?",
+    opts: ["Bias","Hallucination","Inaccuracy","Overgeneralisation"],
+    ans: 1,
+    ex: "Hallucination: the AI fabricates plausible outputs by generating statistically probable tokens – not verified facts. Fake sources are its signature move.",
+    aiQ: {
+      q: "If that fabricated statistic lands in your team's report, who owns the error?",
+      body: "Everyone whose name is on the cover. Team submissions create <strong>distributed accountability</strong> – which is exactly why verification is the cheapest step in the whole workflow. One library search beats five people's marks.",
+    },
+  },
+  {
+    q: "A telco's AI scores 'customer value' consistently lower for people in certain postcodes, mirroring decades of old sales data. What type of AI error is being demonstrated?",
+    opts: ["Inaccuracy","Out of Date","Overgeneralisation","Bias"],
+    ans: 3,
+    ex: "Bias: AI reflects and amplifies inequities embedded in training data. Yesterday's skewed sales patterns get reproduced as if they were objective customer insight.",
+    aiQ: {
+      q: "The model never saw anyone's background – only postcodes. Does that make it fair?",
+      body: "No. Postcode is a <strong>proxy variable</strong>: it carries the pattern anyway. Removing a sensitive attribute hides bias rather than removing it. The test is the output – who gets excluded – not the input list.",
+    },
+  },
+  {
+    q: "You ask an AI tool for Australian social media usage statistics for your environment scan. It answers confidently – with figures that were accurate in 2022 but are substantially wrong today. What type of AI error has occurred?",
+    opts: ["Hallucination","Out of Date","Incoherence","Bias"],
+    ans: 1,
+    ex: "Out of Date: models have a training cutoff. Market sizes, platform usage and consumer trends may have shifted substantially since – with no warning label in the output.",
+    aiQ: {
+      q: "Why is stale data more dangerous in a PESTLE than an obviously wrong claim?",
+      body: "Because it reads as authoritative. That is <strong>false confidence</strong>: AI prose sounds equally sure whether it is right, wrong, or three years old. An environment scan lives on dated, sourced evidence – so every figure needs a year and a source you actually opened.",
+    },
+  },
+  {
+    q: "A cafe chain's marketing team exports its loyalty-program data – names, emails, purchase histories – into a free public AI tool to 'find customer insights'. Customers were never told. What is the primary concern?",
+    opts: ["Inaccuracy","Privacy and Consent Violation","Bias","Out of Date"],
+    ans: 1,
+    ex: "Privacy and Consent Violation: customers consented to a loyalty program, not to their personal data being processed by a third-party AI service that may retain it for training.",
+    aiQ: {
+      q: "The team says the tool 'just summarises' the data. Why is that not the end of the story?",
+      body: "Free public tools may <strong>retain and train on what you paste</strong>. Consent given for one purpose does not stretch to another – a principle at the centre of Australian privacy law, and one of the fastest ways for a brand to burn trust.",
+    },
+  },
+];
+
+/* ═══ ROUND 3 – PROFESSIONAL JUDGEMENT (MKTG1501 situations) ═══ */
+const SCENARIOS = [
+  {
+    id: "A",
+    text: "One of your Marketing Reflections asks about a marketing experience from your own life. You give an AI tool three bullet points about what happened, ask it to write the full reflection, and submit its output with light edits.",
+    verdict: "not", correctChoice: 1, label: "Not Responsible", behaviourTag: "Not Responsible",
+    numChoices: 3, pts: { 0: 0, 1: 30, 2: 10 },
+    reasons: [
+      { i: "–", col: "err", t: "The task marks your thinking about your own experience. Outsource the thinking and the learning the task exists for never happens." },
+      { i: "–", col: "err", t: "A generated 'personal' story is fabrication dressed as reflection – it misrepresents whose voice is on the page." },
+      { i: "–", col: "err", t: "Reflection is the genre where AI is weakest: it was not there, and it cannot notice what you noticed." },
+    ],
+    aiQ: {
+      q: "Why do AI-written reflections from a 500-student cohort all end up sounding the same?",
+      body: "Because generation is <strong>statistical averaging</strong> – it pulls every story toward the most probable phrasing. In a course built around developing your own voice, the average voice is the one thing worth zero.",
+    },
+  },
+  {
+    id: "B",
+    text: "Before the final exam, you type up your own weekly summaries, feed them to an AI tool, and ask it to generate practice multiple-choice and short-answer questions. You attempt every question before revealing the answer, and use your misses to decide what to revise.",
+    verdict: "yes", correctChoice: 0, label: "Responsible", behaviourTag: "Responsible",
+    numChoices: 3, pts: { 0: 30, 1: 0, 2: 10 },
+    reasons: [
+      { i: "+", col: "ok", t: "AI generates the stimulus; the retrieval and self-testing stay yours – and retrieval is what makes revision stick." },
+      { i: "+", col: "ok", t: "You uploaded your own notes, not copyrighted course materials." },
+      { i: "△", col: "warn", t: "Check the AI's 'correct answers' against the lecture material – it can mark its own quiz wrong." },
+    ],
+    aiQ: {
+      q: "Attempting before revealing feels slower than just reading AI's answers. Why is the slow way the smart way?",
+      body: "Learning science calls it <strong>desirable difficulty</strong>: effortful retrieval builds durable memory; recognition builds familiarity that evaporates under exam pressure. Bonus: distilling everything onto your one permitted A4 notes sheet is itself powerful revision – AI can quiz you, but it cannot distil for you without taking the learning with it.",
+    },
+  },
+  {
+    id: "C",
+    text: "For the environment scan, you use AI to summarise three industry reports you found through the library. You check each summary against the original, keep your citations pointing at the originals, and write the analysis yourself.",
+    verdict: "partial", correctChoice: 3, label: "Potentially Responsible", behaviourTag: "Potentially Responsible",
+    numChoices: 4, pts: { 0: 10, 1: 0, 2: 10, 3: 30 },
+    reasons: [
+      { i: "+", col: "ok", t: "You verify against the primary sources, cite the originals, and keep the analysis in your own hands." },
+      { i: "△", col: "warn", t: "Summaries drop caveats and outliers – and in an environment scan, the outlier is often the insight." },
+      { i: "△", col: "warn", t: "Make it routine and the deep-reading muscle this assignment builds quietly wastes away. Disclose the assist as your course rules require." },
+    ],
+    aiQ: {
+      q: "If every marketer reads summaries of summaries, what happens to the quality of marketing decisions?",
+      body: "<strong>Epistemic compression</strong>: nuance is stripped at every layer, and everyone converges on the same flattened view of the market. The competitive edge goes to whoever still reads page 40 of the report – because that is where the unclaimed opportunity lives.",
+    },
+  },
+  {
+    id: "D",
+    text: "Your team's Part 1 report is due Friday. You ask AI for a PESTLE and SWOT of your focal company, paste its tables into the report, tidy the formatting, and submit – without checking a single claim or telling anyone AI wrote it.",
+    verdict: "not", correctChoice: 1, label: "Not Responsible", behaviourTag: "Not Responsible",
+    numChoices: 3, pts: { 0: 0, 1: 30, 2: 10 },
+    reasons: [
+      { i: "–", col: "err", t: "Undisclosed AI output presented as the team's own analysis – an integrity breach with several other names attached to it." },
+      { i: "–", col: "err", t: "Generic AI scans routinely invent figures and miss anything recent. Markers grade evidence and reasoning, not a filled template." },
+      { i: "–", col: "err", t: "It skips exactly the skill – scanning an environment and judging evidence – that Part 2 and the exam assume you now have." },
+    ],
+    aiQ: {
+      q: "What would a sensible team AI agreement have looked like here?",
+      body: "Three lines agreed in week one: <strong>who may use AI for what, how outputs get verified, and what gets disclosed</strong>. Teams that write this down turn AI from a hidden liability into a managed tool – the same discipline agencies now expect on client work.",
+    },
+  },
+  {
+    id: "E",
+    text: "You are stuck on your section, so you paste the team's full draft report – including your teammates' sections – into a free AI tool for 'improvement suggestions'. You never asked the team.",
+    verdict: "not", correctChoice: 1, label: "Not Responsible", behaviourTag: "Not Responsible",
+    numChoices: 3, pts: { 0: 0, 1: 30, 2: 10 },
+    reasons: [
+      { i: "–", col: "err", t: "Your teammates' work, shared with a third-party service on your unilateral call. Their words were never yours to upload." },
+      { i: "–", col: "err", t: "Free tools may retain input for training – the draft, and your analysis of the focal company, may not stay private." },
+      { i: "–", col: "err", t: "Help on your own section was the one legitimate ask, and it never required uploading anyone else's work." },
+    ],
+    aiQ: {
+      q: "Why will this exact habit matter more in your first job than at university?",
+      body: "Swap 'team draft' for 'client document under NDA' and the stakes turn legal. <strong>Consent before upload</strong> is the professional reflex worth building now, while the cost of getting it wrong is a hard conversation rather than a contract breach.",
+    },
+  },
+  {
+    id: "F",
+    text: "Building personas for Part 2, your team uses an AI tool that clusters customers by suburb – and the clusters track ethnicity closely. A teammate says it is fine because 'we never told it anyone's background'. You go along with it.",
+    verdict: "not", correctChoice: 1, label: "Not Responsible", behaviourTag: "Not Responsible",
+    numChoices: 4, pts: { 0: 0, 1: 30, 2: 10, 3: 10 },
+    reasons: [
+      { i: "–", col: "err", t: "Suburb is a known proxy. Leaving a variable out does not remove the bias – it hides it behind a respectable-looking cluster." },
+      { i: "–", col: "err", t: "Personas are meant to be grounded in research. Unexamined clusters are artefacts of the tool, not evidence about customers." },
+      { i: "–", col: "err", t: "'The tool decided' is not a defence – at university or in a marketing team. Interrogate outputs, especially the convenient ones." },
+    ],
+    aiQ: {
+      q: "You spot the proxy problem but the rest of the team wants to move on. What determines whether you push?",
+      body: "The threshold is <strong>foreseeable harm to identifiable groups</strong>. A persona set that quietly redlines part of the market is not a style choice – and the judgement to say so out loud is precisely what this course is trying to grow. Practising it on a first-year assignment is the cheap rehearsal.",
+    },
+  },
+];
+
+const POLL_CALLOUTS = [
+  "You came in as a heavy user. Today's framework gives you a structure to audit whether your practice is as rigorous as it is frequent.",
+  "Selective engagement is a sound professional instinct. Today's framework helps sharpen the criteria for when AI earns its place in your workflow.",
+  "Occasional use often means AI hasn't yet changed how you think. Today's framework moves you from tool-awareness to practice.",
+  "Caution is a legitimate starting point. Today's framework gives you a principled basis for engagement – on your terms, with clear criteria.",
+  "Not engaging is itself a professional decision. Today's framework lays out what responsible engagement looks like when you are ready.",
+];
+
+const TAKEAWAYS = [
+  { n:"01", title:"AI is a probability engine, not a reasoner",
+    body:"Every output is the statistically most probable next token, not a verified truth. Check before you rely on it." },
+  { n:"02", title:"Responsible use is a thinking discipline, not compliance",
+    body:"Disclosure rules are the floor, not the ceiling. The real skill is knowing where your judgement is irreplaceable – and keeping it in the loop." },
+  { n:"03", title:"Skill erosion is silent and cumulative",
+    body:"Using AI to bypass difficult cognitive work feels efficient today. The cost shows up later, in settings where the AI is not beside you: the exam room, the interview, the job." },
+  { n:"04", title:"In marketing, AI is both tool and subject",
+    body:"You will market with AI, and market through AI systems other people built. Weeks 4 and 11 cover the industry side; the practice side is what you tested here." },
+  { n:"05", title:"Fairness is not neutrality",
+    body:"A model that treats every postcode 'identically' can still discriminate. Always ask who bears the cost of a convenient cluster – and who never sees the ad." },
+  { n:"06", title:"The human–AI boundary moves asymmetrically",
+    body:"Computation migrates to AI far faster than judgement does. Build the capabilities that move slowest – they are the ones that stay yours." },
+];
+
+/* ═══ COURSE MAP — week titles verbatim from the course profile (ECP) ═══ */
+const WEEKS = [
+  { wk:"Wk 1",  t:"Introduction to Marketing" },
+  { wk:"Wk 2",  t:"Marketing Strategy & Planning" },
+  { wk:"Wk 3",  t:"Analysing the Marketing Environment" },
+  { wk:"Wk 4",  t:"Marketing Analytics and AI", ai:true },
+  { wk:"Wk 5",  t:"Consumer Behaviour" },
+  { wk:"Wk 6",  t:"Segmentation, Targeting & Positioning" },
+  { brk:true,   t:"In-semester break" },
+  { wk:"Wk 7",  t:"Product and Services and Brands" },
+  { wk:"Wk 8",  t:"Pricing" },
+  { wk:"Wk 9",  t:"Placement" },
+  { wk:"Wk 10", t:"Promotion" },
+  { wk:"Wk 11", t:"Digital Marketing" },
+  { wk:"Wk 12", t:"Social & Not-for-Profit Marketing" },
+  { wk:"Wk 13", t:"The Future of Marketing & Exam Briefing" },
+];
+
+/* ═══ ASSESSMENT GUIDANCE (practice guidance, not policy) ═══ */
+const ASSESS = [
+  { name:"Marketing Reflections", weight:"12%", meta:"Six short personal tasks across the semester",
+    stance:"YOUR VOICE", sc:{bg:T.surface, bd:T.border, tx:T.navyMuted},
+    ai:"These mark your lived experience and your thinking about it. AI was not there – a generated reflection is fabrication in a genre that depends on authenticity. Draft it yourself; at most, ask AI afterwards what you might have glossed over." },
+  { name:"Marketing Plan · Part 1", weight:"28%", meta:"Team · environment scan & SWOT · peer-assessed",
+    stance:"VERIFY + AGREE AS A TEAM", sc:{bg:T.iceLight, bd:T.iceBorder, tx:T.iceDark},
+    ai:"Useful as a thinking partner for frameworks and structure – but every figure needs a source you actually opened, and the team should agree up front who uses AI, for what, how it is checked, and what gets disclosed." },
+  { name:"Marketing Plan · Part 2", weight:"30%", meta:"Marketing strategy · builds on Part 1 feedback",
+    stance:"THE CALLS ARE YOURS", sc:{bg:T.iceLight, bd:T.iceBorder, tx:T.iceDark},
+    ai:"Let AI stress-test your strategy – 'what would a sceptical marker ask?' – but the targeting, positioning and mix decisions being graded are exactly the judgement this course exists to build. Make them yourself, then defend them." },
+  { name:"Final Exam", weight:"30%", meta:"In person · invigilated · one A4 typed notes sheet",
+    stance:"AI-FREE ZONE", sc:{bg:T.errBg, bd:T.errBdr, tx:T.err},
+    ai:"No devices, no AI – just you and one A4 page of typed notes. Use AI before the exam to quiz yourself, then close the chat. Building that notes page yourself is also effective revision." },
+];
+
+const HABITS = [
+  { n:"01", title:"Attempt first", body:"Open a blank document before you open a chat. Your first take is your benchmark – without it, you cannot tell whether AI made your work better or just different." },
+  { n:"02", title:"Verify before use", body:"Every statistic, source and claim gets checked against something real before it enters your work. If it only exists inside the chat, it does not exist." },
+  { n:"03", title:"Own what you submit", body:"The close-the-chat test: could you explain and defend every line with the chat window closed? If not, it is not yours yet." },
+];
+
+const CAC_STEPS = [
+  { ltr:"C¹", col:T.navy, bg:T.surface, bd:T.borderL, h:"Critical thinking – before AI",
+    b:"Form your own position first. In the challenge, your instinct before selecting an answer was C¹ – in an assignment, it is your blank-page draft." },
+  { ltr:"A", col:T.elecDark, bg:T.elecLight, bd:T.elecBorder, h:"AI engagement",
+    b:"Bring AI in deliberately – to generate alternatives, stress-test your thinking, or quiz you. You set the task; it does not set yours." },
+  { ltr:"C²", col:T.ok, bg:T.okBg, bd:T.okBdr, h:"Critical reflection – after AI",
+    b:"Judge the output against evidence and your own analysis before anything enters your work. The verdict is always yours." },
+];
+
+const R1_MAX = TERMS.length * 10;
+const R2_MAX = ERRORS.length * 20;
+const R3_MAX = SCENARIOS.reduce((s, sc) => s + Math.max(...Object.values(sc.pts)), 0);
+const MAXSCORE = R1_MAX + R2_MAX + R3_MAX;
+
+const ROUND_META = {
+  r1: { no:"01", title:"Conceptual Foundations", desc:"Five questions on the core AI concepts: AI, machine learning, deep learning, generative AI and algorithms.", pts:"10 pts per question · " + R1_MAX + " pts max", count: TERMS.length + " questions" },
+  r2: { no:"02", title:"Critical Evaluation", desc:"Four marketing scenarios. Identify the failure mode: hallucination, bias, out-of-date information, or a privacy violation.", pts:"20 pts per question · " + R2_MAX + " pts max", count: ERRORS.length + " scenarios" },
+  r3: { no:"03", title:"Professional Judgement", desc:"Six situations based on this course's assessment types: the reflections, the team marketing plan, the exam. Judge whether each is responsible use.", pts:"Up to 30 pts per case · " + R3_MAX + " pts max", count: SCENARIOS.length + " cases" },
+};
+
+/* ═══ storage (safe: falls back to memory) ═══ */
+const store = {
+  get() { try { return JSON.parse(window.localStorage.getItem(CONFIG.storageKey)); } catch (e) { return null; } },
+  set(v) { try { window.localStorage.setItem(CONFIG.storageKey, JSON.stringify(v)); } catch (e) {} },
+  clear() { try { window.localStorage.removeItem(CONFIG.storageKey); } catch (e) {} },
+};
+/* ═══ Icons ═══ */
+const ArrowLeft = ({ size = 16, color = "currentColor" }) => (
+  <svg width={size} height={size} viewBox="0 0 16 16" fill="none">
+    <polyline points="10,3 5,8 10,13" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+const ArrowRight = ({ size = 16, color = "currentColor" }) => (
+  <svg width={size} height={size} viewBox="0 0 16 16" fill="none">
+    <polyline points="6,3 11,8 6,13" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+const IconRefresh = () => (
+  <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+    <polyline points="1,4 1,10 7,10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M1 10C2.2 6.3 5.6 4 9.2 4c2.5 0 4.7 1.1 6.2 2.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+  </svg>
+);
+const IconBrain = () => (
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+    <path d="M12 2C8.5 2 6 4.5 6 7c0 1.5.6 2.8 1.5 3.8C6.6 11.5 6 12.7 6 14c0 2.8 2.2 5 5 5h2c2.8 0 5-2.2 5-5 0-1.3-.6-2.5-1.5-3.2.9-1 1.5-2.3 1.5-3.8 0-2.5-2.5-5-6-5z" stroke={T.iceDark} strokeWidth="1.4" strokeLinecap="round" />
+    <line x1="12" y1="2" x2="12" y2="19" stroke={T.iceDark} strokeWidth="1.4" strokeLinecap="round" />
+  </svg>
+);
+const IconCheck = ({ size = 16, color = "currentColor" }) => (
+  <svg width={size} height={size} viewBox="0 0 16 16" fill="none">
+    <polyline points="3,8 6.5,12 13,4" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+const IconX = ({ size = 16, color = "currentColor" }) => (
+  <svg width={size} height={size} viewBox="0 0 16 16" fill="none">
+    <line x1="4" y1="4" x2="12" y2="12" stroke={color} strokeWidth="2" strokeLinecap="round" />
+    <line x1="12" y1="4" x2="4" y2="12" stroke={color} strokeWidth="2" strokeLinecap="round" />
+  </svg>
+);
+const IconLock = () => (
+  <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+    <rect x="3.5" y="7" width="9" height="6.5" stroke={T.faint} strokeWidth="1.4" />
+    <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke={T.faint} strokeWidth="1.4" />
+  </svg>
+);
+const VERDICT_CFG = {
+  yes: { bg: T.okBg, bdr: T.okBdr, txt: T.ok, label: "Responsible", icon: "✓" },
+  not: { bg: T.errBg, bdr: T.errBdr, txt: T.err, label: "Not Responsible", icon: "✕" },
+  partial: { bg: T.warnBg, bdr: T.warnBdr, txt: T.warn, label: "Potentially Responsible", icon: "△" },
+};
+const ovlScroll = () => {
+  const el = document.getElementById("ovl");
+  if (el) el.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+/* ═══ Nav pieces ═══ */
+const BtnBackSq = ({ onClick }) => (
+  <button className="btn-back-sq" onClick={onClick} type="button" aria-label="Go back">
+    <ArrowLeft size={16} color={T.muted} />
+  </button>
+);
+const BtnFwd = ({ onClick, disabled, children, accent = false, ghost = false }) => {
+  const cls = "btn-fwd" + (accent ? " btn-fwd--accent" : "") + (ghost ? " btn-fwd--ghost" : "");
+  return (
+    <button className={cls} onClick={onClick} disabled={disabled} type="button">
+      <span className="btn-fwd__label" style={ghost ? { display: "flex", alignItems: "center", gap: ".5rem", color: T.muted } : {}}>
+        {ghost && <IconRefresh />}
+        {children}
+      </span>
+      <span className="btn-fwd__arrow">
+        <ArrowRight size={16} color={ghost ? T.muted : "rgba(255,255,255,.75)"} />
+      </span>
+    </button>
+  );
+};
+const NavRow = ({ onBack, onNext, nextLabel, nextDisabled = false, accent = false, ghost = false }) => {
+  if (!onBack)
+    return (
+      <div className="nav-btns nav-btns--solo" style={{ border: "1px solid " + (ghost ? T.border : T.navy) }}>
+        <BtnFwd onClick={onNext} disabled={nextDisabled} accent={accent} ghost={ghost}>{nextLabel}</BtnFwd>
+      </div>
+    );
+  return (
+    <div className="nav-btns">
+      <BtnBackSq onClick={onBack} />
+      <BtnFwd onClick={onNext} disabled={nextDisabled} accent={accent} ghost={ghost}>{nextLabel}</BtnFwd>
+    </div>
+  );
+};
+const useSlide = () => {
+  const [cls, setCls] = useState("");
+  const timerRef = useRef(null);
+  const trigger = useCallback((dir, cb) => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    setCls(dir === "fwd" ? "slide-out-fwd" : "slide-out-back");
+    timerRef.current = setTimeout(() => {
+      cb();
+      setCls(dir === "fwd" ? "slide-in-fwd" : "slide-in-back");
+      timerRef.current = setTimeout(() => setCls(""), 320);
+    }, 200);
+  }, []);
+  useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
+  return { cls, trigger };
+};
+const HUD = ({ label, score }) => {
+  const prev = useRef(score);
+  const [bump, setBump] = useState(false);
+  useEffect(() => {
+    if (score > prev.current) { setBump(true); setTimeout(() => setBump(false), 400); }
+    prev.current = score;
+  }, [score]);
+  return (
+    <nav className="hud">
+      <div className="hud-inner">
+        <span className="hud-label">{label}</span>
+        <div className="hud-score-wrap">
+          <span className="hud-score-label">Score</span>
+          <span key={score} className={"hud-score-val" + (bump ? " bump" : "")}>{score}</span>
+        </div>
+      </div>
+    </nav>
+  );
+};
+const SegTrack = ({ total, cur, answers = {}, onJump }) => {
+  const col = (i) => {
+    if (i === cur) return T.iceDark;
+    if (answers[i] === true) return T.ok;
+    if (answers[i] === false) return T.err;
+    return T.borderL;
+  };
+  return (
+    <div className="seg-track">
+      {Array.from({ length: total }, (_, i) => (
+        <div key={i} className="seg-node" style={{ background: col(i), opacity: i === cur ? 1 : 0.55 }}
+          onClick={() => onJump && i !== cur && onJump(i)} title={"Q" + (i + 1)} />
+      ))}
+    </div>
+  );
+};
+const AIInsight = ({ data }) => (
+  <div className="ai-insight">
+    <span className="ai-insight-label"><IconBrain /> Depth Question</span>
+    <div className="ai-insight-q">{data.q}</div>
+    <div className="ai-insight-body" dangerouslySetInnerHTML={{ __html: data.body }} />
+  </div>
+);
+const Meter = ({ label, value, max, fill }) => {
+  const pct = max > 0 ? Math.round((value / max) * 100) : 0;
+  return (
+    <div className="meter" role="img" aria-label={label + ": " + value + " of " + max + " points"}>
+      <div className="meter-top">
+        <span className="meter-label">{label}</span>
+        <span className="meter-val">{value} / {max}</span>
+      </div>
+      <div className="meter-track">
+        <div className="meter-fill" style={{ width: pct + "%", background: fill || T.iceDark }} />
+      </div>
+    </div>
+  );
+};
+
+/* ═══ Scenario result pieces ═══ */
+const ScenarioResultPanel = ({ data, chosenId, earnedPts }) => {
+  const answeredCorrectly = chosenId === data.correctChoice;
+  const vc = VERDICT_CFG[data.verdict];
+  const tagStyle = {
+    not: { background: T.errBg, border: "1px solid " + T.errBdr, color: T.err },
+    yes: { background: T.okBg, border: "1px solid " + T.okBdr, color: T.ok },
+    partial: { background: T.warnBg, border: "1px solid " + T.warnBdr, color: T.warn },
+  }[data.verdict];
+  return (
+    <div className="sc-result-panel">
+      <div className="sc-result-answer-bar" style={{ background: answeredCorrectly ? T.okBg : T.errBg, borderBottom: "1px solid " + (answeredCorrectly ? T.okBdr : T.errBdr) }}>
+        <div style={{ display: "flex", alignItems: "center", gap: ".625rem" }}>
+          <span style={{ width: 28, height: 28, flexShrink: 0, background: answeredCorrectly ? T.ok : T.err, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            {answeredCorrectly ? <IconCheck size={15} color="#fff" /> : <IconX size={13} color="#fff" />}
+          </span>
+          <span style={{ fontSize: ".9375rem", fontWeight: 700, color: answeredCorrectly ? T.ok : T.err, fontFamily: T.display, letterSpacing: "-.01em" }}>
+            {answeredCorrectly ? "Correct." : "Not quite – the answer is: " + data.label + "."}
+          </span>
+        </div>
+        <span style={{ fontSize: "9.5px", fontWeight: 700, fontFamily: T.sans, color: T.iceDark, background: T.iceLight, padding: ".22rem .65rem", border: "1px solid " + T.iceBorder, letterSpacing: ".1em", textTransform: "uppercase", flexShrink: 0 }}>
+          +{earnedPts} pts
+        </span>
+      </div>
+      <div className="sc-verdict-strip" style={{ background: "#fff" }}>
+        <span style={{ fontSize: "9px", fontWeight: 600, fontFamily: T.sans, color: T.muted, letterSpacing: ".1em", textTransform: "uppercase", flexShrink: 0 }}>This behaviour is</span>
+        <span style={{ ...tagStyle, fontSize: "9.5px", fontWeight: 700, fontFamily: T.sans, letterSpacing: ".08em", textTransform: "uppercase", padding: ".25rem .65rem", flexShrink: 0 }}>
+          {vc.icon} {data.behaviourTag}
+        </span>
+      </div>
+      <div className="sc-reasons" style={{ background: "#fff" }}>
+        {data.reasons.map((r, i) => (
+          <div key={i} style={{ display: "flex", gap: ".75rem", fontSize: ".875rem", color: T.body, lineHeight: 1.65 }}>
+            <span style={{ flexShrink: 0, fontWeight: 700, marginTop: "1px", color: r.col === "ok" ? T.ok : r.col === "err" ? T.err : T.warn }}>{r.i}</span>
+            <span>{r.t}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+const ScChoiceButtons = ({ choices, chosen, correctChoice, disabled, onPick }) => {
+  const allDefs = [
+    { id: 0, lbl: "Responsible", glyph: "✓" },
+    { id: 1, lbl: "Not Responsible", glyph: "✕" },
+    { id: 2, lbl: "Unsure", glyph: "?" },
+    { id: 3, lbl: "Potentially Responsible", glyph: "△" },
+  ];
+  const shown = choices === 4 ? allDefs : allDefs.slice(0, 3);
+  return (
+    <div className="sc-row" style={{ flexWrap: choices > 3 ? "wrap" : "nowrap" }}>
+      {shown.map((c) => {
+        const isChosen = chosen === c.id, isCorrect = c.id === correctChoice,
+          isRevealed = chosen !== null, isDimmed = isRevealed && !isChosen && !isCorrect;
+        let borderColor = T.borderL, bgColor = "#fff";
+        if (isRevealed) {
+          if (isCorrect) { borderColor = T.okBdr; bgColor = T.okBg; }
+          else if (isChosen && !isCorrect) { borderColor = T.errBdr; bgColor = T.errBg; }
+        }
+        return (
+          <button key={c.id} className="sc-btn" type="button"
+            style={{ border: "1px solid " + borderColor, background: bgColor, opacity: isDimmed ? 0.18 : 1, flex: choices > 3 ? "1 1 calc(50% - .375rem)" : "1" }}
+            onClick={() => !disabled && onPick(c.id)} disabled={disabled}>
+            <span style={{ fontSize: "1.375rem", fontWeight: 800, lineHeight: 1, color: isRevealed ? (isCorrect ? T.ok : isChosen ? T.err : T.faint) : T.navyMuted }}>{c.glyph}</span>
+            <span style={{ fontSize: ".7rem", fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", textAlign: "center", lineHeight: 1.3, fontFamily: T.sans, color: isRevealed ? (isCorrect ? T.ok : isChosen ? T.err : T.faint) : T.muted }}>{c.lbl}</span>
+            {isRevealed && isCorrect && (
+              <span style={{ position: "absolute", top: 6, right: 6, width: 18, height: 18, background: T.ok, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <IconCheck size={11} color="#fff" />
+              </span>
+            )}
+            {isRevealed && isChosen && !isCorrect && (
+              <span style={{ position: "absolute", top: 6, right: 6, width: 18, height: 18, background: T.err, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <IconX size={10} color="#fff" />
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+/* ═══ QUESTION ROUND (used by R1 + R2) ═══ */
+const QuestionRound = ({ questions, pts, onComplete, onExit }) => {
+  const [idx, setIdx] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [scores, setScores] = useState({});
+  const [sel, setSel] = useState(null);
+  const [shown, setShown] = useState(false);
+  const fbRef = useRef(null);
+  const { cls, trigger } = useSlide();
+  const L = ["A", "B", "C", "D"];
+  useEffect(() => {
+    if (answers[idx] !== undefined) { setSel(null); setShown(true); }
+    else { setSel(null); setShown(false); }
+  }, [idx]);
+  const pick = (i) => {
+    if (shown) return;
+    setSel(i); setShown(true);
+    const correct = i === questions[idx].ans;
+    setAnswers((a) => ({ ...a, [idx]: correct }));
+    setScores((s) => ({ ...s, [idx]: correct ? pts : 0 }));
+    setTimeout(() => fbRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 80);
+  };
+  const goTo = (ni, dir) => { trigger(dir, () => { setIdx(ni); ovlScroll(); }); };
+  const goBack = () => { if (idx > 0) goTo(idx - 1, "back"); else onExit(); };
+  const goNext = () => {
+    const isLast = idx === questions.length - 1;
+    const total = Object.values(scores).reduce((a, b) => a + b, 0);
+    if (isLast) onComplete(total); else goTo(idx + 1, "fwd");
+  };
+  const data = questions[idx];
+  const isLast = idx === questions.length - 1;
+  const ok = answers[idx] === true;
+  const stFor = (i) => {
+    if (!shown) return sel === i ? "s" : "i";
+    if (i === data.ans) return "c";
+    if (sel !== null && i === sel && sel !== data.ans) return "w";
+    return "d";
+  };
+  return (
+    <section style={{ padding: "2.5rem 1.5rem 3.5rem", maxWidth: "64rem", margin: "0 auto" }}>
+      <SegTrack total={questions.length} cur={idx} answers={answers}
+        onJump={(i) => { if (i <= Object.keys(answers).length) goTo(i, i > idx ? "fwd" : "back"); }} />
+      <div style={{ display: "flex", alignItems: "center", gap: ".75rem", marginBottom: "1.375rem", flexWrap: "wrap" }}>
+        <span className="body-sm" style={{ fontWeight: 600 }}>Q{idx + 1} of {questions.length}</span>
+        <span style={{ fontSize: "9.5px", fontWeight: 700, fontFamily: T.sans, padding: ".2rem .7rem", background: T.iceLight, border: "1px solid " + T.iceBorder, color: T.iceDark, letterSpacing: ".1em", textTransform: "uppercase" }}>+{pts} pts</span>
+        {shown && (
+          <span style={{ fontSize: "9.5px", fontWeight: 700, fontFamily: T.sans, padding: ".2rem .7rem", background: ok ? T.okBg : T.errBg, border: "1px solid " + (ok ? T.okBdr : T.errBdr), color: ok ? T.ok : T.err, letterSpacing: ".06em", textTransform: "uppercase", animation: "hin2 .2s ease both" }}>
+            {ok ? "Correct" : "Incorrect"}
+          </span>
+        )}
+      </div>
+      <div className={"q-slide " + cls}>
+        <p style={{ fontSize: "1.0625rem", lineHeight: 1.65, color: T.head, marginBottom: "1.5rem", fontWeight: 500, maxWidth: "52rem", fontFamily: T.display, letterSpacing: "-.01em" }}>{data.q}</p>
+        <div className="agrid" style={{ marginBottom: ".875rem" }}>
+          {data.opts.map((opt, i) => {
+            const s = stFor(i);
+            return (
+              <button key={i} className={"opt-btn state-" + s} onClick={() => pick(i)} disabled={shown} type="button">
+                <span className={"lbadge " + (s === "i" ? "" : s)}>{L[i]}</span>
+                <span>{opt}</span>
+              </button>
+            );
+          })}
+        </div>
+        {shown && (
+          <div ref={fbRef}>
+            <div className={ok ? "fb-ok" : "fb-err"} style={{ animation: "hin2 .25s ease both", marginBottom: ".875rem" }}>
+              <div className="fb-title" style={{ color: ok ? T.ok : T.err }}>
+                {ok ? "Correct." : "The answer is " + data.opts[data.ans] + "."}
+              </div>
+              <div style={{ fontSize: ".875rem", color: T.body, lineHeight: 1.65 }}>{data.ex}</div>
+            </div>
+            {data.aiQ && <AIInsight data={data.aiQ} />}
+          </div>
+        )}
+      </div>
+      {shown && <NavRow onBack={goBack} onNext={goNext} nextLabel={isLast ? "Finish Round" : "Next Question"} />}
+      {!shown && (
+        <div style={{ marginTop: "1.5rem" }}>
+          <div className="nav-btns" style={{ border: "1px solid " + T.border, width: "56px" }}>
+            <BtnBackSq onClick={goBack} />
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};
+/* ═══ SCENARIO ROUND (R3) ═══ */
+const ScenarioRound = ({ scenarios, onComplete, onExit }) => {
+  const [idx, setIdx] = useState(0);
+  const [choices, setChoices] = useState({});
+  const [earned, setEarned] = useState({});
+  const { cls, trigger } = useSlide();
+  const vRef = useRef(null);
+  const data = scenarios[idx];
+  const isLast = idx === scenarios.length - 1;
+  const ch = choices[idx] ?? null;
+  const pick = (c) => {
+    if (ch !== null) return;
+    setChoices((p) => ({ ...p, [idx]: c }));
+    setEarned((p) => ({ ...p, [idx]: data.pts[c] }));
+    setTimeout(() => vRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 80);
+  };
+  const goBack = () => { if (idx > 0) trigger("back", () => { setIdx((i) => i - 1); ovlScroll(); }); else onExit(); };
+  const goNext = () => {
+    const total = Object.values(earned).reduce((a, b) => a + b, 0);
+    if (isLast) onComplete(total);
+    else trigger("fwd", () => { setIdx((i) => i + 1); ovlScroll(); });
+  };
+  const segAnswers = {};
+  scenarios.forEach((_, i) => { if (choices[i] !== undefined) segAnswers[i] = true; });
+  return (
+    <section style={{ padding: "2.5rem 1.5rem 3.5rem", maxWidth: "64rem", margin: "0 auto" }}>
+      <SegTrack total={scenarios.length} cur={idx} answers={segAnswers}
+        onJump={(i) => { if (choices[i] !== undefined || i === Object.keys(choices).length) trigger(i > idx ? "fwd" : "back", () => { setIdx(i); ovlScroll(); }); }} />
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.375rem" }}>
+        <div style={{ fontSize: "9.5px", fontWeight: 700, letterSpacing: ".14em", textTransform: "uppercase", background: T.surface, border: "1px solid " + T.borderL, padding: ".35rem .8rem", color: T.navyMuted, fontFamily: T.sans }}>Case {data.id}</div>
+        <span className="body-sm" style={{ fontWeight: 600 }}>{idx + 1} / {scenarios.length}</span>
+      </div>
+      <div className={"q-slide " + cls}>
+        <div style={{ background: T.iceLight, border: "1px solid " + T.iceBorder, padding: "1.25rem 1.375rem", marginBottom: "1.5rem" }}>
+          <p style={{ fontSize: "1rem", lineHeight: 1.7, color: T.head, maxWidth: "52rem" }}>{data.text}</p>
+        </div>
+        <p className="body-sm" style={{ fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", marginBottom: ".875rem" }}>Is this a responsible use of AI?</p>
+        <ScChoiceButtons choices={data.numChoices} chosen={ch} correctChoice={data.correctChoice} disabled={ch !== null} onPick={pick} />
+        {ch !== null && (
+          <div ref={vRef}>
+            <ScenarioResultPanel data={data} chosenId={ch} earnedPts={earned[idx] ?? 0} />
+            {data.aiQ && <AIInsight data={data.aiQ} />}
+          </div>
+        )}
+      </div>
+      {ch !== null && <NavRow onBack={goBack} onNext={goNext} nextLabel={isLast ? "Finish Round" : "Next Case"} />}
+      {ch === null && (
+        <div style={{ marginTop: "1.5rem" }}>
+          <div className="nav-btns" style={{ border: "1px solid " + T.border, width: "56px" }}>
+            <BtnBackSq onClick={goBack} />
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};
+/* ═══ OVERLAY (focus mode for a round) ═══ */
+const Overlay = ({ roundId, onExit, onComplete }) => {
+  const meta = ROUND_META[roundId];
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    const onKey = (e) => { if (e.key === "Escape") onExit(); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", onKey); };
+  }, []);
+  return (
+    <div className="ovl" id="ovl" role="dialog" aria-modal="true" aria-label={"Round " + meta.no + " – " + meta.title}>
+      <div className="ovl-head">
+        <div className="ovl-head-inner">
+          <div style={{ minWidth: 0 }}>
+            <div className="eyebrow eyebrow--on-dark" style={{ marginBottom: ".45rem" }}>Round {meta.no} / 03 · {meta.pts}</div>
+            <div style={{ fontFamily: T.display, fontSize: "clamp(1.25rem,3.4vw,1.75rem)", fontWeight: 800, color: T.head, letterSpacing: "-.025em", lineHeight: 1.1, marginBottom: ".45rem" }}>{meta.title}</div>
+            <div style={{ fontSize: ".8125rem", color: T.muted, lineHeight: 1.6, maxWidth: "56ch" }}>{meta.desc}</div>
+          </div>
+          <button className="ovl-close" onClick={onExit} type="button" title="Leave this round – answers so far are not banked">
+            <IconX size={11} color={T.iceDark} /> Hub
+          </button>
+        </div>
+      </div>
+      <div className="ovl-body">
+        {roundId === "r1" && <QuestionRound questions={TERMS} pts={10} onComplete={onComplete} onExit={onExit} />}
+        {roundId === "r2" && <QuestionRound questions={ERRORS} pts={20} onComplete={onComplete} onExit={onExit} />}
+        {roundId === "r3" && <ScenarioRound scenarios={SCENARIOS} onComplete={onComplete} onExit={onExit} />}
+      </div>
+    </div>
+  );
+};
+/* ═══ HUB TILES ═══ */
+const EqChip = ({ children, tone }) => {
+  const tones = {
+    human: { bg: T.iceLight, bd: T.iceBorder, tx: T.iceDark },
+    ai: { bg: T.elecLight, bd: T.elecBorder, tx: T.elecDark },
+    co: { bg: "#fff", bd: T.iceDark, tx: T.iceDark },
+  }[tone];
+  return (
+    <span style={{ display: "inline-flex", alignItems: "center", background: tones.bg, border: "1px solid " + tones.bd, color: tones.tx, fontFamily: T.sans, fontSize: "9.5px", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", padding: ".45rem .75rem", whiteSpace: "nowrap" }}>{children}</span>
+  );
+};
+const HeroTile = ({ onStart }) => (
+  <div className="hero-tile">
+    <div className="eyebrow eyebrow--on-dark" style={{ marginBottom: ".55rem" }}>
+      {CONFIG.courseCode} · {CONFIG.courseName} · UQ Business School
+    </div>
+    <h1 style={{ fontFamily: T.display, fontSize: "clamp(1.55rem,3.6vw,2.25rem)", fontWeight: 800, color: T.head, letterSpacing: "-.025em", lineHeight: 1.12, marginBottom: ".625rem", maxWidth: "26ch" }}>
+      Responsible AI, on one page.
+    </h1>
+    <p style={{ fontSize: ".9375rem", color: T.body, lineHeight: 1.65, maxWidth: "62ch", marginBottom: "1.25rem" }}>
+      Where AI helps in this course, where it can hurt your learning, and a three-round challenge to practise your judgement.
+    </p>
+    <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap", marginBottom: "1.375rem" }}>
+      <button onClick={onStart} type="button" style={{ display: "flex", alignItems: "center", gap: ".75rem", background: T.iceDark, border: "none", color: "#fff", fontFamily: T.sans, fontSize: ".8rem", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", padding: ".95rem 1.5rem", cursor: "pointer" }}>
+        Start the challenge <ArrowRight size={14} color="rgba(255,255,255,.8)" />
+      </button>
+      <span style={{ fontSize: ".75rem", color: T.muted, lineHeight: 1.5 }}>~20 minutes · nothing is recorded or reported</span>
+    </div>
+    <div style={{ display: "flex", alignItems: "center", gap: ".5rem", rowGap: ".45rem", flexWrap: "wrap", borderTop: "1px solid " + T.borderL, paddingTop: "1.125rem" }}>
+      <EqChip tone="human">Human · judgement &amp; accountability</EqChip>
+      <span style={{ display: "inline-flex", alignItems: "center", gap: ".5rem" }}>
+        <span style={{ color: T.faint, fontWeight: 700, fontSize: ".8125rem", fontFamily: T.display }}>+</span>
+        <EqChip tone="ai">AI · speed &amp; scale</EqChip>
+      </span>
+      <span style={{ display: "inline-flex", alignItems: "center", gap: ".5rem" }}>
+        <span style={{ color: T.faint, fontWeight: 700, fontSize: ".8125rem", fontFamily: T.display }}>=</span>
+        <EqChip tone="co">Co-intelligence</EqChip>
+      </span>
+    </div>
+  </div>
+);
+const POLL_OPTS = [
+  "AI is fully embedded in how I work day-to-day",
+  "I engage AI when I need a second analytical perspective",
+  "I use it occasionally for specific tasks",
+  "I am cautious and keep AI at arm's length",
+  "I am largely not engaging with AI at this stage",
+];
+const PollTile = ({ sel, onSel }) => {
+  return (
+  <div className="tile s5">
+    <div className="tile-kicker">Orientation · unscored · 30 seconds</div>
+    <div style={{ fontFamily: T.display, fontSize: "1.05rem", fontWeight: 700, color: T.head, letterSpacing: "-.02em", marginBottom: ".375rem" }}>
+      How are you currently engaging with AI?
+    </div>
+    <p className="body-sm" style={{ marginBottom: "1rem" }}>No right answer – this just personalises your debrief.</p>
+    <div style={{ display: "flex", flexDirection: "column", gap: ".375rem", marginBottom: sel !== null ? "1rem" : 0 }}>
+      {POLL_OPTS.map((o, i) => (
+        <button key={i} className={"poll-mini" + (sel === i ? " active" : "")} onClick={() => onSel(i)} type="button">
+          <span className="poll-badge">{String.fromCharCode(65 + i)}</span>
+          <span>{o}</span>
+        </button>
+      ))}
+    </div>
+    {sel !== null && (
+      <div className="poll-callout">
+        <span className="poll-callout-label">Your starting point</span>
+        <div className="poll-callout-text">{POLL_CALLOUTS[sel]}</div>
+      </div>
+    )}
+  </div>
+  );
+};
+const ProgressTile = ({ r1, r2, r3, allDone, lvl }) => {
+  const score = (r1 || 0) + (r2 || 0) + (r3 || 0);
+  return (
+    <div className="tile s7">
+      <div className="tile-kicker">Your progress</div>
+      <div style={{ display: "flex", alignItems: "baseline", gap: ".75rem", flexWrap: "wrap", marginBottom: ".25rem" }}>
+        <span style={{ fontFamily: T.display, fontSize: "2.5rem", fontWeight: 800, color: T.head, letterSpacing: "-.03em", lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>{score}</span>
+        <span style={{ fontSize: ".8125rem", fontWeight: 600, color: T.faint }}>/ {MAXSCORE} pts</span>
+        {allDone && (
+          <span style={{ fontSize: "9.5px", fontWeight: 700, fontFamily: T.sans, letterSpacing: ".1em", textTransform: "uppercase", color: T.iceDark, background: T.iceLight, border: "1px solid " + T.iceBorder, padding: ".22rem .65rem" }}>{lvl.n}</span>
+        )}
+      </div>
+      <p className="body-sm" style={{ marginBottom: "1.25rem" }}>
+        {allDone ? lvl.d : "Rounds unlock in order. Finish all three to unlock your debrief below."}
+      </p>
+      <div>
+        <Meter label="Round 1 · Foundations" value={r1 || 0} max={R1_MAX} />
+        <Meter label="Round 2 · Evaluation" value={r2 || 0} max={R2_MAX} />
+        <Meter label="Round 3 · Judgement" value={r3 || 0} max={R3_MAX} />
+      </div>
+    </div>
+  );
+};
+const RoundTile = ({ id, state, score, onStart, onRetake }) => {
+  const meta = ROUND_META[id];
+  const locked = state === "locked";
+  const done = state === "done";
+  return (
+    <div className={"tile s4 tile--interact" + (locked ? " tile--locked" : "")} style={{ display: "flex", flexDirection: "column" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1rem" }}>
+        <span className="round-no" style={{ background: done ? T.ok : locked ? T.faint : T.navy }}>{meta.no}</span>
+        {done ? <span className="status-chip done">✓ {score} / {id === "r1" ? R1_MAX : id === "r2" ? R2_MAX : R3_MAX} pts</span>
+          : locked ? <span className="status-chip" style={{ display: "flex", alignItems: "center", gap: ".35rem" }}><IconLock /> Locked</span>
+          : <span className="status-chip">Not started</span>}
+      </div>
+      <div style={{ fontFamily: T.display, fontSize: "1.05rem", fontWeight: 700, color: T.head, letterSpacing: "-.02em", marginBottom: ".375rem" }}>{meta.title}</div>
+      <p style={{ fontSize: ".8125rem", color: T.muted, lineHeight: 1.6, marginBottom: "1rem", flex: 1 }}>{meta.desc}</p>
+      <div style={{ fontSize: "9.5px", fontWeight: 600, fontFamily: T.sans, letterSpacing: ".08em", textTransform: "uppercase", color: T.faint, marginBottom: "1rem" }}>
+        {meta.count} · {meta.pts}
+      </div>
+      {locked ? (
+        <div style={{ fontSize: ".75rem", color: T.faint, borderTop: "1px solid " + T.borderL, paddingTop: ".875rem" }}>
+          Finish {id === "r2" ? "Round 1" : "Round 2"} first.
+        </div>
+      ) : done ? (
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: "1px solid " + T.borderL, paddingTop: ".875rem" }}>
+          <span style={{ fontSize: ".75rem", fontWeight: 600, color: T.ok }}>Completed</span>
+          <button className="retake" onClick={() => onRetake(id)} type="button">Retake</button>
+        </div>
+      ) : (
+        <button onClick={() => onStart(id)} type="button" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", background: T.navy, border: "none", color: "#fff", fontFamily: T.sans, fontSize: ".75rem", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", padding: ".875rem 1.125rem", cursor: "pointer" }}>
+          Start Round {meta.no.replace("0", "")} <ArrowRight size={14} color="rgba(255,255,255,.75)" />
+        </button>
+      )}
+    </div>
+  );
+};
+const MapTile = () => {
+  return (
+  <div className="tile s5">
+    <div className="tile-kicker">Semester map · week titles from the course profile</div>
+    <div style={{ fontFamily: T.display, fontSize: "1.05rem", fontWeight: 700, color: T.head, letterSpacing: "-.02em", marginBottom: ".875rem" }}>
+      The whole course, at a glance
+    </div>
+    <div>
+      {WEEKS.map((r, i) => r.brk ? (
+        <div key={i} style={{ padding: ".5rem 0 .5rem 2.75rem", borderTop: "1px dashed " + T.borderL, fontSize: ".65rem", fontWeight: 600, letterSpacing: ".1em", textTransform: "uppercase", color: T.faint }}>{r.t}</div>
+      ) : (
+        <div key={i} className={"wk-row" + (r.ai ? " ai-week" : "")} style={{ alignItems: "baseline" }}>
+          <span className="wk-num">{r.wk}</span>
+          <div className="wk-body">
+            <div className="wk-line" style={{ marginBottom: 0, fontWeight: 600, color: T.head }}>
+              {r.t}
+              {r.ai && <span className="ai-week-badge">Your AI week</span>}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+    <p style={{ fontSize: ".7rem", color: T.faint, lineHeight: 1.6, borderTop: "1px solid " + T.borderL, paddingTop: ".75rem", marginTop: ".5rem" }}>
+      Week titles as published in the ECP. Check Blackboard for any updates.
+    </p>
+  </div>
+  );
+};
+const RulesTile = () => {
+  return (
+  <div className="tile s7">
+    <div className="tile-kicker">
+      AI ground rules · by assessment
+      {!CONFIG.policyConfirmed && <span className="status-chip pending">Draft · pending coordinator sign-off</span>}
+    </div>
+    <div style={{ fontFamily: T.display, fontSize: "1.05rem", fontWeight: 700, color: T.head, letterSpacing: "-.02em", marginBottom: ".875rem" }}>
+      Where the line sits, task by task
+    </div>
+    {ASSESS.map((a, i) => (
+      <div key={i} className="assess-card">
+        <div className="assess-top">
+          <span className="assess-name">{a.name}</span>
+          <span className="assess-weight">{a.weight}</span>
+        </div>
+        <div className="assess-meta">{a.meta}</div>
+        <span className="stance" style={{ background: a.sc.bg, border: "1px solid " + a.sc.bd, color: a.sc.tx }}>{a.stance}</span>
+        <div className="assess-ai">{a.ai}</div>
+      </div>
+    ))}
+    <p style={{ fontSize: ".7rem", color: T.faint, lineHeight: 1.6, marginTop: ".875rem" }}>
+      Practice guidance, not policy. Your ECP, task sheets and coordinator announcements are the official word – including UQ's AI for Assessment Guide – and they always win.
+    </p>
+  </div>
+  );
+};
+const CACTile = () => {
+  return (
+  <div className="tile s7">
+    <div className="tile-kicker">The framework · CAC Co-Intelligence</div>
+    <div style={{ fontFamily: T.display, fontSize: "1.05rem", fontWeight: 700, color: T.head, letterSpacing: "-.02em", marginBottom: ".375rem" }}>
+      One pattern for every AI decision
+    </div>
+    <p className="body-sm" style={{ marginBottom: "1rem" }}>Every case in the challenge, and every assignment this semester, follows the same three steps.</p>
+    <div className="cac-grid">
+      {CAC_STEPS.map((s, i) => (
+        <div key={i} className="cac-step" style={{ background: s.bg, borderColor: s.bd }}>
+          <div style={{ width: 38, height: 38, background: s.col, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "13px", fontWeight: 700, color: "#fff", fontFamily: T.display, marginBottom: ".75rem" }}>{s.ltr}</div>
+          <div style={{ fontWeight: 700, fontSize: ".875rem", color: T.head, marginBottom: ".35rem", fontFamily: T.display, letterSpacing: "-.01em" }}>{s.h}</div>
+          <div style={{ fontSize: ".8125rem", color: T.navyMuted, lineHeight: 1.6 }}>{s.b}</div>
+        </div>
+      ))}
+    </div>
+    <div style={{ background: T.surface, border: "1px solid " + T.borderL, padding: ".875rem 1.125rem", marginTop: ".625rem", fontSize: ".8125rem", color: T.body, lineHeight: 1.65 }}>
+      You used this pattern in the challenge: your own position first, then AI, then the verdict. Assignments this semester work the same way.
+    </div>
+    <p style={{ fontSize: ".7rem", color: T.faint, lineHeight: 1.6, marginTop: ".875rem" }}>
+      CAC Co-intelligence framework developed by Associate Professor Sasha Nikolic – adapted here with attribution.
+    </p>
+  </div>
+  );
+};
+const HabitsTile = () => {
+  return (
+  <div className="tile s5">
+    <div className="tile-kicker">Three habits · start this week</div>
+    <div style={{ fontFamily: T.display, fontSize: "1.05rem", fontWeight: 700, color: T.head, letterSpacing: "-.02em", marginBottom: ".625rem" }}>
+      Three habits for working with AI
+    </div>
+    {HABITS.map((h, i) => (
+      <div key={i} className="habit">
+        <span className="habit-num">{h.n}</span>
+        <div>
+          <div style={{ fontWeight: 700, fontSize: ".875rem", color: T.head, fontFamily: T.display, letterSpacing: "-.01em", marginBottom: ".25rem" }}>{h.title}</div>
+          <div style={{ fontSize: ".8125rem", color: T.body, lineHeight: 1.6 }}>{h.body}</div>
+        </div>
+      </div>
+    ))}
+    {CONFIG.showCareers && (
+      <div style={{ background: T.iceLight, border: "1px solid " + T.iceBorder, padding: "1rem 1.125rem", marginTop: "1rem" }}>
+        <div style={{ fontSize: "9px", fontWeight: 600, letterSpacing: ".16em", textTransform: "uppercase", color: T.iceDark, marginBottom: ".45rem", fontFamily: T.sans }}>Where this matters after graduation</div>
+        <div style={{ fontSize: ".8125rem", color: T.body, lineHeight: 1.65 }}>
+          Segmentation models, ad delivery, dynamic pricing – the marketing you will run is increasingly executed by AI. The judgement you practise here is the part employers cannot get from the tool itself.
+        </div>
+      </div>
+    )}
+  </div>
+  );
+};
+/* ═══ RESULTS TILE ═══ */
+const levelFor = (pct) =>
+  pct < 30 ? { n: "Foundational", d: "Each round you retake builds the critical habit." }
+  : pct < 55 ? { n: "Emerging", d: "Developing solid instincts around AI responsibility." }
+  : pct < 78 ? { n: "Proficient", d: "Strong AI literacy. You read the landscape clearly." }
+  : { n: "Expert", d: "You think like a responsible AI practitioner." };
+const REC_BODIES = {
+  Foundations: {
+    lo: "Revisit the distinction between AI, ML, Deep Learning, GenAI and algorithms – the vocabulary carries everything else.",
+    mid: "Working knowledge with some gaps – one more pass will lock it in.",
+    hi: "Clear understanding of the AI concept landscape.",
+  },
+  Evaluation: {
+    lo: "Practise naming the failure modes – hallucination, bias, stale data, privacy – until spotting them is a reflex.",
+    mid: "You catch the obvious failures; the subtle ones (proxies, stale-but-confident numbers) still slip through.",
+    hi: "You identify AI failures reliably – a skill plenty of working marketers still lack.",
+  },
+  Judgement: {
+    lo: "Rerun the six cases with the CAC card beside you: where does the cognitive work happen in each one?",
+    mid: "Sound judgement in the clear-cut cases; the team-dynamics ones reward another look.",
+    hi: "You navigate the grey zones with confidence – including the awkward team conversations.",
+  },
+};
+const ResultsTile = ({ r1, r2, r3, allDone, pollSel, onReset }) => {
+  const score = (r1 || 0) + (r2 || 0) + (r3 || 0);
+  const pct = Math.round((score / MAXSCORE) * 100);
+  const lvl = levelFor(pct);
+  if (!allDone) {
+    const remaining = [r1 === null && "Round 1", r2 === null && "Round 2", r3 === null && "Round 3"].filter(Boolean);
+    return (
+      <div className="tile s12" style={{ display: "flex", alignItems: "center", gap: "1.25rem", flexWrap: "wrap", padding: "1.25rem 1.5rem" }}>
+        <span className="tile-kicker" style={{ marginBottom: 0 }}>Your debrief</span>
+        <span style={{ fontSize: ".8125rem", color: T.muted }}>
+          Your score and debrief will appear here once all three rounds are complete. Still to go: <strong style={{ color: T.body }}>{remaining.join(" · ")}</strong>
+        </span>
+      </div>
+    );
+  }
+  const dims = [
+    { label: "Foundations", pct: Math.round(((r1 || 0) / R1_MAX) * 100) },
+    { label: "Evaluation", pct: Math.round(((r2 || 0) / R2_MAX) * 100) },
+    { label: "Judgement", pct: Math.round(((r3 || 0) / R3_MAX) * 100) },
+  ];
+  const recs = dims.map((d) => {
+    const band = d.pct < 50 ? { col: T.err, suf: "needs attention", k: "lo" } : d.pct < 75 ? { col: T.warn, suf: "developing", k: "mid" } : { col: T.ok, suf: "strong", k: "hi" };
+    return { col: band.col, label: d.label + ": " + band.suf, body: REC_BODIES[d.label][band.k] };
+  });
+  const pollLabels = ["a heavy user", "selective in your AI engagement", "an occasional user", "cautious about AI", "someone not yet engaging with AI"];
+  const closingNote = pollSel !== null
+    ? "You came in as " + pollLabels[pollSel] + " and scored " + pct + "%. " +
+      (pct >= 78 ? "Your practice is as rigorous as it is confident."
+        : pct >= 55 ? "Solid judgement. The depth questions point to where your practice can deepen."
+        : pct >= 30 ? "There is a productive gap between your engagement and the standard these frameworks demand. That gap is the curriculum."
+        : "The gap between where you are and where professional AI practice sits is the space this hub closes.")
+    : "You scored " + pct + "%. " + lvl.d;
+  return (
+    <div className="tile s12" style={{ animation: "hin2 .4s ease both" }}>
+      <div className="tile-kicker">Your debrief</div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(250px,1fr))", gap: "10px", marginBottom: "1.25rem" }}>
+        <div style={{ border: "1px solid " + T.borderL, padding: "1.375rem", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+          <div className="eyebrow eyebrow--muted" style={{ marginBottom: ".5rem" }}>Readiness level</div>
+          <div style={{ fontFamily: T.display, fontSize: "clamp(1.5rem,3.5vw,2rem)", fontWeight: 800, color: T.head, letterSpacing: "-.025em", lineHeight: 1.05, marginBottom: ".45rem" }}>{lvl.n}</div>
+          <div style={{ fontSize: ".8125rem", color: T.muted, lineHeight: 1.6, marginBottom: ".875rem" }}>{lvl.d}</div>
+          <div style={{ height: 2, background: T.borderL, width: "100%" }}>
+            <div style={{ height: 2, background: T.iceDark, transition: "width 1.2s .25s ease", width: pct + "%" }} />
+          </div>
+          <div style={{ fontSize: "10px", fontWeight: 600, color: T.faint, marginTop: ".35rem", fontVariantNumeric: "tabular-nums" }}>{score} / {MAXSCORE} · {pct}%</div>
+        </div>
+        <div style={{ border: "1px solid " + T.borderL, padding: "1.375rem" }}>
+          <div className="eyebrow eyebrow--muted" style={{ marginBottom: "1rem" }}>Performance by dimension</div>
+          {dims.map((d, i) => (
+            <div className="meter" key={i} role="img" aria-label={d.label + ": " + d.pct + " per cent"}>
+              <div className="meter-top">
+                <span className="meter-label">{d.label}</span>
+                <span className="meter-val">{d.pct}%</span>
+              </div>
+              <div className="meter-track"><div className="meter-fill" style={{ width: d.pct + "%" }} /></div>
+            </div>
+          ))}
+        </div>
+        <div style={{ background: T.iceLight, border: "1px solid " + T.iceBorder, padding: "1.375rem" }}>
+          <span className="poll-callout-label">Your personalised debrief</span>
+          <div className="poll-callout-text">{closingNote}</div>
+        </div>
+      </div>
+      <div style={{ border: "1px solid " + T.borderL, padding: "0 1.25rem", marginBottom: "1.25rem" }}>
+        <div style={{ padding: ".875rem 0 0" }}><div className="eyebrow eyebrow--muted">Recommendations</div></div>
+        {recs.map((r, i) => (
+          <div key={i} className="rec-item">
+            <div className="rec-dot" style={{ background: r.col }} />
+            <div>
+              <div className="rec-label">{r.label}</div>
+              <div className="rec-body">{r.body}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div style={{ marginBottom: "1.25rem" }}>
+        <div className="strip">Extended reflection</div>
+        <div style={{ border: "1px solid " + T.borderL, padding: "0 1.25rem" }}>
+          {TAKEAWAYS.map((t) => (
+            <div key={t.n} className="takeaway-item">
+              <div style={{ width: 32, height: 32, flexShrink: 0, background: "#fff", border: "1px solid " + T.iceBorder, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "11px", fontWeight: 700, color: T.ice, letterSpacing: ".04em", marginTop: "2px", fontVariantNumeric: "tabular-nums", fontFamily: T.sans }}>{t.n}</div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontWeight: 700, fontSize: ".9375rem", color: T.head, marginBottom: ".5rem", lineHeight: 1.3, fontFamily: T.display, letterSpacing: "-.01em" }}>{t.title}</div>
+                <div style={{ fontSize: ".875rem", color: T.body, lineHeight: 1.65 }}>{t.body}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div style={{ maxWidth: "420px" }}>
+        <NavRow onNext={onReset} nextLabel="Reset the challenge" ghost={true} />
+      </div>
+    </div>
+  );
+};
+/* ═══ COLLAPSIBLE SECTIONS (GSAP) ═══ */
+const PREFERS_REDUCED = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const Collapse = ({ open, children }) => {
+  const ref = useRef(null);
+  const first = useRef(true);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const g = window.gsap;
+    if (first.current) {
+      first.current = false;
+      el.style.height = open ? "auto" : "0px";
+      el.style.opacity = open ? "1" : "0";
+      return;
+    }
+    if (!g || PREFERS_REDUCED) {
+      el.style.height = open ? "auto" : "0px";
+      el.style.opacity = open ? "1" : "0";
+      return;
+    }
+    g.killTweensOf(el);
+    if (open) {
+      g.set(el, { height: "auto", opacity: 1 });
+      g.from(el, { height: 0, opacity: 0, duration: 0.6, ease: "power3.out", clearProps: "height,opacity" });
+      const tiles = el.querySelectorAll(".tile");
+      if (tiles.length) g.from(tiles, { y: 16, opacity: 0, duration: 0.5, ease: "power3.out", stagger: 0.07, delay: 0.06, clearProps: "all" });
+    } else {
+      g.to(el, { height: 0, opacity: 0, duration: 0.45, ease: "power2.inOut" });
+    }
+  }, [open]);
+  return (
+    <div ref={ref} style={{ overflow: "hidden", height: 0, opacity: 0 }}>
+      {children}
+    </div>
+  );
+};
+const Section = ({ id, title, sub, open, onToggle, children }) => (
+  <div className="sec" id={id}>
+    <button className="sec-head" onClick={onToggle} type="button" aria-expanded={open}>
+      <span className="sec-title">{title}</span>
+      <span className="sec-sub">{sub}</span>
+      <span className="sec-chev" style={{ transform: open ? "rotate(90deg)" : "none" }}>
+        <ArrowRight size={15} color={T.iceDark} />
+      </span>
+    </button>
+    <Collapse open={open}>
+      <div style={{ paddingTop: 10 }}>
+        <div className="bento">{children}</div>
+      </div>
+    </Collapse>
+  </div>
+);
+/* ═══ APP ═══ */
+const fresh = () => ({ v: 1, pollSel: null, r1: null, r2: null, r3: null });
+const App = () => {
+  const [st, setSt] = useState(() => {
+    const saved = store.get();
+    return saved && saved.v === 1 ? { ...fresh(), ...saved } : fresh();
+  });
+  const [overlay, setOverlay] = useState(null);
+  const [openSecs, setOpenSecs] = useState({ challenge: false, course: false, method: false, results: false });
+  const toggleSec = (k) => setOpenSecs((o) => ({ ...o, [k]: !o[k] }));
+  useEffect(() => { store.set(st); }, [st]);
+  const score = (st.r1 || 0) + (st.r2 || 0) + (st.r3 || 0);
+  const doneCount = ["r1", "r2", "r3"].filter((k) => st[k] !== null).length;
+  const allDone = doneCount === 3;
+  const pct = Math.round((score / MAXSCORE) * 100);
+  const lvl = levelFor(pct);
+  useEffect(() => {
+    const bar = document.getElementById("pb");
+    if (bar) bar.style.width = Math.round((doneCount / 3) * 100) + "%";
+  }, [doneCount]);
+  const stateFor = (id) => {
+    if (st[id] !== null) return "done";
+    if (id === "r1") return "todo";
+    if (id === "r2") return st.r1 !== null ? "todo" : "locked";
+    return st.r2 !== null ? "todo" : "locked";
+  };
+  const startRound = (id) => { if (stateFor(id) !== "locked") setOverlay(id); };
+  const retakeRound = (id) => { setSt((s) => ({ ...s, [id]: null })); setOverlay(id); };
+  const completeRound = (id, total) => {
+    setSt((s) => ({ ...s, [id]: total }));
+    setOverlay(null);
+    const willBeDone = ["r1", "r2", "r3"].every((k) => (k === id ? true : st[k] !== null));
+    if (willBeDone) setOpenSecs((o) => ({ ...o, results: true }));
+    setTimeout(() => {
+      const target = document.getElementById(willBeDone ? "results" : "challenge");
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 380);
+  };
+  const resetAll = () => {
+    setSt((s) => ({ ...fresh(), pollSel: s.pollSel }));
+    setOpenSecs((o) => ({ ...o, challenge: true, results: false }));
+    setTimeout(() => {
+      const el = document.getElementById("challenge");
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    }, 200);
+  };
+  const scrollToChallenge = () => {
+    setOpenSecs((o) => ({ ...o, challenge: true }));
+    setTimeout(() => {
+      const el = document.getElementById("challenge");
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    }, 200);
+  };
+  return (
+    <div style={{ minHeight: "100vh" }}>
+      <HUD label={CONFIG.courseCode + " · Responsible AI · " + CONFIG.cohort} score={score} />
+      <main className="wrap">
+        <HeroTile onStart={scrollToChallenge} />
+        <Section id="challenge" title="The challenge" sub={"Three rounds · " + MAXSCORE + " points · " + doneCount + "/3 complete · nothing recorded"} open={openSecs.challenge} onToggle={() => toggleSec("challenge")}>
+          <PollTile sel={st.pollSel} onSel={(i) => setSt((s) => ({ ...s, pollSel: i }))} />
+          <ProgressTile r1={st.r1} r2={st.r2} r3={st.r3} allDone={allDone} lvl={lvl} />
+          <RoundTile id="r1" state={stateFor("r1")} score={st.r1} onStart={startRound} onRetake={retakeRound} />
+          <RoundTile id="r2" state={stateFor("r2")} score={st.r2} onStart={startRound} onRetake={retakeRound} />
+          <RoundTile id="r3" state={stateFor("r3")} score={st.r3} onStart={startRound} onRetake={retakeRound} />
+        </Section>
+        <Section id="course" title="This course" sub={CONFIG.courseCode + " · " + CONFIG.courseName + " · " + CONFIG.cohort} open={openSecs.course} onToggle={() => toggleSec("course")}>
+          <MapTile />
+          <RulesTile />
+        </Section>
+        <Section id="method" title="The method" sub="One framework, three habits" open={openSecs.method} onToggle={() => toggleSec("method")}>
+          <CACTile />
+          <HabitsTile />
+        </Section>
+        <Section id="results" title="Your results" sub={allDone ? "Challenge complete – read your debrief" : "Your score appears here after all three rounds"} open={openSecs.results} onToggle={() => toggleSec("results")}>
+          <ResultsTile r1={st.r1} r2={st.r2} r3={st.r3} allDone={allDone} pollSel={st.pollSel} onReset={resetAll} />
+        </Section>
+        <div style={{ padding: "1.5rem .25rem 0", textAlign: "center" }}>
+          <p style={{ fontSize: ".7rem", color: T.faint, lineHeight: 1.7, maxWidth: "62ch", margin: "0 auto .5rem" }}>
+            Built by the UQ Business School learning design team. CAC Co-intelligence framework by Associate Professor Sasha Nikolic, adapted with attribution.
+            Progress is stored only in this browser – nothing is sent, recorded or reported.
+          </p>
+          <p style={{ fontSize: "9.5px", fontWeight: 600, color: T.faint, letterSpacing: ".1em", textTransform: "uppercase", fontFamily: T.sans }}>
+            {CONFIG.courseCode} · Responsible AI Hub · {CONFIG.cohort}
+          </p>
+        </div>
+      </main>
+      {overlay && <Overlay roundId={overlay} onExit={() => setOverlay(null)} onComplete={(total) => completeRound(overlay, total)} />}
+    </div>
+  );
+};
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
