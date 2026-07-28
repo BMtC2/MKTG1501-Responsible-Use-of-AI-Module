@@ -247,7 +247,7 @@ const CONFIG = {
   cohort: "Semester 2 · 2026",
   // Flip to true once the course coordinator has signed off the
   // assessment guidance wording below. Until then a draft chip shows.
-  policyConfirmed: true,
+  policyConfirmed: false,
   showCareers: true,
   storageKey: "mktg1501-ai-hub-v1",
 };
@@ -1441,45 +1441,20 @@ const App = () => {
           <ResultsTile r1={st.r1} r2={st.r2} r3={st.r3} allDone={allDone} pollSel={st.pollSel} onReset={resetAll} />
         </Section>
         <div style={{ padding: "1.5rem .25rem 0", textAlign: "center" }}>
-           <footer
-  style={{
-    maxWidth: "68ch",
-    margin: "0 auto",
-    padding: ".5rem 1rem 0",
-    textAlign: "center",
-  }}
->
-  <p
-    style={{
-      margin: 0,
-      fontSize: ".74rem",
-      color: T.faint,
-      lineHeight: 1.65,
-    }}
-  >
-    <span style={{ display: "block" }}>
-      Designed and built by Michael Lin, UQ Business School.
-    </span>
-
-    <span style={{ display: "block", marginTop: ".1rem" }}>
-      CAC Co-intelligence Framework by Associate Professor Sasha Nikolic,
-      adapted with attribution.
-    </span>
-  </p>
-
-  <p
-    style={{
-      margin: ".55rem 0 0",
-      fontSize: ".7rem",
-      color: T.faint,
-      lineHeight: 1.55,
-      opacity: 0.88,
-    }}
-  >
-    Progress is saved only in this browser's local storage. Nothing is sent,
-    recorded or reported.
-  </p>
-</footer>
+          <p style={{ fontSize: ".7rem", color: T.faint, lineHeight: 1.7, maxWidth: "62ch", margin: "0 auto .5rem" }}>
+            Designed and built by Michael Lin, UQ Business School. </p>
+<p style={{ fontSize: ".6rem", color: T.faint, lineHeight: 1.7, maxWidth: "62ch", margin: "0 auto .5rem" }}>
+CAC Co-intelligence framework by Associate Professor Sasha Nikolic, adapted with attribution.
+</p>
+            <p style={{ fontSize: ".7rem", color: T.faint, lineHeight: 1.7, maxWidth: "62ch", margin: "0 auto .5rem" }}>
+Progress is stored only in this browser. Nothing is sent, recorded or reported.
+          </p>
+          <p style={{ fontSize: "9.5px", fontWeight: 600, color: T.faint, letterSpacing: ".1em", textTransform: "uppercase", fontFamily: T.sans }}>
+            {CONFIG.courseCode} · Responsible AI Hub · {CONFIG.cohort}
+          </p>
+        </div>
+      </main>
+      {overlay && <Overlay roundId={overlay} onExit={() => setOverlay(null)} onComplete={(total) => completeRound(overlay, total)} />}
     </div>
   );
 };
